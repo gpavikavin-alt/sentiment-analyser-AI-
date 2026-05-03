@@ -1,0 +1,54 @@
+from textblob import TextBlob
+import matplotlib.pyplot as plt   # ✅ add import at the top
+
+# --- Sentiment + Subjectivity Analysis ---
+with open("reviews.txt", "r") as f:
+    sentences = f.readlines()
+
+with open("results.txt", "w", encoding="utf-8") as out:
+    for sentence in sentences:
+        blob = TextBlob(sentence.strip())
+        sentiment = blob.sentiment.polarity
+        subjectivity = blob.sentiment.subjectivity
+
+        # Strength levels
+        if sentiment > 0.5:
+            result = "Very Positive 🌟"
+        elif sentiment > 0:
+            result = "Positive ✅"
+        elif sentiment == 0:
+            result = "Neutral ⚖️"
+        elif sentiment > -0.5:
+            result = "Negative ❌"
+        else:
+            result = "Very Negative 💔"
+
+        # Subjectivity
+        if subjectivity >= 0.5:
+            opinion_type = "Opinion 🗣️"
+        else:
+            opinion_type = "Fact 📘"
+
+        print(f"{sentence.strip()} --> {result} (score={sentiment}, subjectivity={subjectivity:.2f}, {opinion_type})")
+        out.write(f"{sentence.strip()} --> {result} (score={sentiment}, subjectivity={subjectivity:.2f}, {opinion_type})\n")
+
+# --- Visualization ---
+labels = ["Very Positive", "Positive", "Neutral", "Negative", "Very Negative"]
+counts = {label: 0 for label in labels}
+
+with open("results.txt", "r", encoding="utf-8") as f:
+    for line in f:
+        for label in labels:
+            if label in line:
+                counts[label] += 1
+
+plt.bar(counts.keys(), counts.values(), color=["green","lightgreen","gray","orange","red"])
+plt.xlabel("Sentiment Category")
+plt.ylabel("Number of Sentences")
+plt.title("Sentiment Analysis Results")
+
+# Save chart as PNG
+plt.savefig("sentiment_chart.png")
+
+# Show chart window
+plt.show()
